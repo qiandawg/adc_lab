@@ -57,11 +57,20 @@ TbClock <= not TbClock after 2.5ns; -- create a 200MHz clock for kicks, this clo
 psclk <= TbClock; -- this will be the board clock 125MHz
 
 stimuli : process
+constant STEPS_360 : integer := 448;
 begin
     PSEN <= '0';
     wait for 10 us;
+    wait for 100 ns;
     -- TODO : in here, write some code to create PSEN signals which will rotate the the ADC_CLK a full 360 degrees from 
     -- its starting location.  Then stop rotating.
+     for i in 1 to STEPS_360 loop
+    -- one full PSCLK cycle of PSEN
+    wait until rising_edge(PSCLK); PSEN <= '1';
+    wait until rising_edge(PSCLK); PSEN <= '0';
+    wait until PSDONE = '1';
+    wait until PSDONE = '0';
+  end loop;
     wait; 
  end process;
 
